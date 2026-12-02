@@ -48,6 +48,11 @@ COLLEGE = os.getenv("COLLEGE", "كلية علوم الحاسوب وتكنولو�
 DEPARTMENT = os.getenv("DEPARTMENT", "قسم علوم الحاسوب")
 STAGE = os.getenv("STAGE", "المرحلة الثانية")
 
+STAGES = {
+    1: "المرحلة الأولى",
+    2: "المرحلة الثانية",
+}
+
 # السنة الدراسية: تُحسب تلقائياً حسب الشهر، أو تُثبَّت عبر المتغيّر ACADEMIC_YEAR
 ACADEMIC_YEAR_ENV = os.getenv("ACADEMIC_YEAR", "").strip()
 ACADEMIC_START_MONTH = int(os.getenv("ACADEMIC_START_MONTH", "8") or 8)
@@ -97,8 +102,6 @@ GEMINI_BASE_URL = os.getenv(
 ).strip()
 
 # نماذج Gemini النصية — تُجرَّب بالترتيب: الأجود أولاً ثم الأوسع حصة.
-# في الخطة المجانية: نماذج Flash العادية 20 طلباً/اليوم فقط،
-# بينما Flash-Lite (3.5 و 3.1) تمنح 500 طلب/اليوم لكل منها.
 GEMINI_TEXT_CHAIN = [
     m.strip() for m in os.getenv(
         "GEMINI_TEXT_CHAIN",
@@ -114,8 +117,6 @@ GEMINI_VISION_CHAIN = [
     ).split(",") if m.strip()
 ]
 
-# مقابل include_reasoning=False في Groq؛ القيم: minimal / low / medium / high
-# ملاحظة: نماذج Gemini 3 لا يمكن إيقاف التفكير فيها نهائياً، لذا نخفّضه فقط.
 GEMINI_REASONING_EFFORT = os.getenv("GEMINI_REASONING_EFFORT", "low").strip()
 
 GEMINI_TIMEOUT = float(os.getenv("GEMINI_TIMEOUT", "90") or 90)
@@ -152,48 +153,88 @@ EXPLAIN_IN_ARABIC = os.getenv("EXPLAIN_IN_ARABIC", "1").strip() != "0"
 BUSY_USERS: set[int] = set()
 
 # ===================== المواد =====================
+# stage: المرحلة الدراسية (1 أو 2)
 # lang: لغة المادة -> لغة الناتج      is_code: تظهر في خدمة تدقيق الأكواد
 
 SUBJECTS = {
-    # -- الكورس الأول --
+    # ══════════════ المرحلة الأولى — الكورس الأول ══════════════
+    "s1_t1_prog":  {"name": "أساسيات البرمجة (كورس 1)",
+                    "stage": 1, "term": 1, "lang": "en", "is_code": True,
+                    "en": "Programming Fundamentals"},
+    "s1_t1_it":    {"name": "تكنولوجيا المعلومات (IT)",
+                    "stage": 1, "term": 1, "lang": "en", "is_code": False,
+                    "en": "Information Technology"},
+    "s1_t1_en":    {"name": "اللغة الإنكليزية",
+                    "stage": 1, "term": 1, "lang": "en", "is_code": False,
+                    "en": "English Language"},
+    "s1_t1_ar":    {"name": "اللغة العربية",
+                    "stage": 1, "term": 1, "lang": "ar", "is_code": False,
+                    "en": "Arabic Language"},
+    "s1_t1_math":  {"name": "الرياضيات (Mathematics)",
+                    "stage": 1, "term": 1, "lang": "en", "is_code": False,
+                    "en": "Mathematics"},
+    "s1_t1_econ":  {"name": "الاقتصاد",
+                    "stage": 1, "term": 1, "lang": "ar", "is_code": False,
+                    "en": "Economics"},
+
+    # ══════════════ المرحلة الأولى — الكورس الثاني ══════════════
+    "s1_t2_logic": {"name": "التصميم المنطقي (Logic Design)",
+                    "stage": 1, "term": 2, "lang": "en", "is_code": False,
+                    "en": "Digital Logic Design"},
+    "s1_t2_disc":  {"name": "الهياكل المتقطعة (Discrete Structures)",
+                    "stage": 1, "term": 2, "lang": "en", "is_code": False,
+                    "en": "Discrete Structures"},
+    "s1_t2_org":   {"name": "تركيب الحاسوب (Computer Organization)",
+                    "stage": 1, "term": 2, "lang": "en", "is_code": False,
+                    "en": "Computer Organization"},
+    "s1_t2_dem":   {"name": "الديمقراطية",
+                    "stage": 1, "term": 2, "lang": "ar", "is_code": False,
+                    "en": "Democracy and Human Rights"},
+    "s1_t2_baath": {"name": "جرائم حزب البعث",
+                    "stage": 1, "term": 2, "lang": "ar", "is_code": False,
+                    "en": "Crimes of the Ba'ath Regime"},
+    "s1_t2_prog":  {"name": "أساسيات البرمجة (كورس 2)",
+                    "stage": 1, "term": 2, "lang": "en", "is_code": True,
+                    "en": "Programming Fundamentals"},
+
+    # ══════════════ المرحلة الثانية — الكورس الأول ══════════════
     "t1_oop":  {"name": "البرمجة الكيانية (OOP)",
-                "term": 1, "lang": "en", "is_code": True,
+                "stage": 2, "term": 1, "lang": "en", "is_code": True,
                 "en": "Object Oriented Programming"},
     "t1_mp":   {"name": "المعالجات الدقيقة (Microprocessors)",
-                "term": 1, "lang": "en", "is_code": True,
+                "stage": 2, "term": 1, "lang": "en", "is_code": True,
                 "en": "Microprocessors"},
     "t1_num":  {"name": "الطرق العددية (Numerical Methods)",
-                "term": 1, "lang": "en", "is_code": True,
+                "stage": 2, "term": 1, "lang": "en", "is_code": True,
                 "en": "Numerical Methods"},
     "t1_algo": {"name": "تحليل وتصميم الخوارزميات (Algorithms)",
-                "term": 1, "lang": "en", "is_code": True,
+                "stage": 2, "term": 1, "lang": "en", "is_code": True,
                 "en": "Analysis and Design of Algorithms"},
     "t1_emg":  {"name": "الإدارة الإلكترونية",
-                "term": 1, "lang": "ar", "is_code": False,
+                "stage": 2, "term": 1, "lang": "ar", "is_code": False,
                 "en": "Electronic Management"},
-    # احذف المدخل التالي إن كنت ما تزال تريد إزالة مادة اللغة العربية
     "t1_ar":   {"name": "اللغة العربية",
-                "term": 1, "lang": "ar", "is_code": False,
+                "stage": 2, "term": 1, "lang": "ar", "is_code": False,
                 "en": "Arabic Language"},
 
-    # -- الكورس الثاني --
+    # ══════════════ المرحلة الثانية — الكورس الثاني ══════════════
     "t2_ds":   {"name": "هياكل البيانات (Data Structures)",
-                "term": 2, "lang": "en", "is_code": True,
+                "stage": 2, "term": 2, "lang": "en", "is_code": True,
                 "en": "Data Structures"},
     "t2_java": {"name": "جافا (Java)",
-                "term": 2, "lang": "en", "is_code": True,
+                "stage": 2, "term": 2, "lang": "en", "is_code": True,
                 "en": "Java Programming"},
     "t2_toc":  {"name": "النظرية الاحتسابية (Theory of Computation)",
-                "term": 2, "lang": "en", "is_code": False,
+                "stage": 2, "term": 2, "lang": "en", "is_code": False,
                 "en": "Theory of Computation"},
     "t2_stat": {"name": "الإحصاء والاحتمالية (Probability & Statistics)",
-                "term": 2, "lang": "en", "is_code": False,
+                "stage": 2, "term": 2, "lang": "en", "is_code": False,
                 "en": "Probability and Statistics"},
     "t2_arch": {"name": "معمارية الحاسوب (Computer Architecture)",
-                "term": 2, "lang": "en", "is_code": True,
+                "stage": 2, "term": 2, "lang": "en", "is_code": True,
                 "en": "Computer Architecture"},
     "t2_en":   {"name": "اللغة الإنكليزية",
-                "term": 2, "lang": "en", "is_code": False,
+                "stage": 2, "term": 2, "lang": "en", "is_code": False,
                 "en": "English Language"},
 }
 
